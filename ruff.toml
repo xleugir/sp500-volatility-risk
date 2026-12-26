@@ -1,0 +1,8 @@
+target-version = "py312"
+
+# Preserve the supplied independent reference script verbatim.
+[lint.per-file-ignores]
+"scripts/check_data.py" = ["RUF007"]
+
+[format]
+exclude = ["scripts/check_data.py"]

@@ -1,0 +1,49 @@
+"""Command-line entry point for the offline data audit."""
+
+import argparse
+import csv
+import json
+import tomllib
+from pathlib import Path
+
+from volatility.data import load_snapshot, log_returns
+
+
+def audit(path: Path, reference_sha256: str, review_gap_days: int) -> dict:
+    """Report observed counts and calendar anomalies without exporting prices."""
+    snapshot = load_snapshot(path)
+    prices = snapshot.prices
+    returns = log_returns(prices)
+    return {
+        "sha256": snapshot.sha256,
+        "snapshot": "reference"
+        if snapshot.sha256 == reference_sha256
+        else "different from reference",
+        "first_close": str(prices.index[0].date()),
+        "last_close": str(prices.index[-1].date()),
+        "rows": len(prices) + len(snapshot.missing),
+        "missing_closes": len(snapshot.missing),
+        "observed_closes": len(prices),
+        "log_returns": len(returns),
+        "absent_weekdays": snapshot.absent_weekdays().strftime("%Y-%m-%d").tolist(),
+        "max_gap_days": int(prices.index.to_series().diff().dt.days.max()),
+        "gaps_for_review": snapshot.long_gaps(review_gap_days),
+    }
+
+
+def main() -> None:
+    """Print a JSON audit for the configured snapshot or a user-supplied path."""
+    with Path("config.toml").open("rb") as stream:
+        settings = tomllib.load(stream)["data"]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=settings.pop("path"))
+    args = parser.parse_args()
+    try:
+        report = audit(args.data, **settings)
+    except (OSError, ValueError, csv.Error) as exc:
+        parser.error(str(exc))
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()
