@@ -18,3 +18,19 @@ test_start = "2020-01-02"
 [baselines]
 decay = 0.94
 iteration_limits = [200, 1000]
+
+[ml]
+seed = 42
+threads = 2
+
+[ml.rf]
+n_estimators = 300
+max_depth = [4, 8]
+min_samples_leaf = [5, 20]
+
+[ml.xgb]
+n_estimators = 200
+learning_rate = 0.03
+objective = "reg:squarederror"
+max_depth = [2, 3]
+min_child_weight = [5, 15]

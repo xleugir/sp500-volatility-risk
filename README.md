@@ -2,7 +2,28 @@
 
 **Research question.** Do Random Forest or XGBoost achieve lower mean QLIKE than GARCH(1,1) on the same rolling five-session forecasts? HV20 and EWMA are additional benchmarks. A negative result is informative.
 
-**Milestone 4 of 9** adds three variance benchmarks. Each covers 1,738 origins including 1,733 with complete forward targets. The five-model comparison is pending.
+**Milestone 5 of 9** adds expanding-window tree regressors to three variance benchmarks. Model selection uses only 2019 validation losses. The five-model out-of-sample comparison is pending.
+
+**Numerical limitation.** All five models cover the same 1,738 origins. XGBoost required the predeclared variance floor on 18 of 1,733 scorable dates. These observations remain in the evaluation and can dominate mean QLIKE.
+
+## Select and refit the tree models
+
+After installation, run the following command from the project root.
+
+```powershell
+.\.venv\Scripts\python.exe -m volatility.run --data data/raw/SP500.csv --ml
+```
+
+Both regressors use the same 35 close-time predictors and squared-error training loss. Fit on 10,000 times average daily variance (squared percentage points) and convert predictions back to decimal variance. This fixed unit change keeps the regression target on a convenient numerical scale. No fitted transformations or early stopping are used.
+
+Each candidate is fitted once at the start of each of three expanding validation folds. Pool the 247 per-origin QLIKE losses, giving each date equal weight. For actual variance v and prediction p, set u = max(v, 1e-12) / max(p, 1e-12) and compute u − log(u) − 1. Minimize the mean within each model family. Exact ties favor the first configuration in TOML order. Reject non-finite inputs and count any predictions raised to the floor.
+
+The [experiment log](docs/experiment.md) reports all eight candidates. The following files stay under `artifacts/ml/<sha256>/`.
+
+- `selection.json` records folds, settings, versions, timings and winners before test prediction begins.
+- `refits.json` records the training boundary, duration and corrections for each model and month. New labels enter training only once their last return has been observed. Model settings stay fixed while fitted trees change monthly.
+- `forecasts.csv` contains decimal daily variances indexed by origin. Every row uses its own close-time predictors. No target is needed to predict a new row.
+- `summary.json` must show `complete` before using any outputs. The latest annualized estimates have no complete forward target yet.
 
 ## Forecast the statistical benchmarks
 
@@ -74,7 +95,7 @@ For the Linux audit and synthetic tests, install just the current dependencies.
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -c requirements.lock numpy pandas statsmodels arch plotly pytest ruff
+python -m pip install -c requirements.lock numpy pandas statsmodels arch plotly scikit-learn xgboost pytest ruff
 python -m pytest -q
 python -m ruff check .
 python -m ruff format --check .

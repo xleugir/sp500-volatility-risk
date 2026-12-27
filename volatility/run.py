@@ -38,6 +38,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=settings.pop("path"))
     parser.add_argument(
+        "--ml",
+        action="store_true",
+        help="Tune on development folds and forecast with frozen settings",
+    )
+    parser.add_argument(
         "--baselines",
         action="store_true",
         help="Forecast HV20, EWMA and GARCH after each close",
@@ -56,6 +61,12 @@ def main() -> None:
     try:
         snapshot = load_snapshot(args.data)
         report = audit(snapshot, **settings)
+        if args.ml:
+            from volatility.ml import save_ml
+
+            output = Path("artifacts") / "ml" / snapshot.sha256
+            report["ml"] = save_ml(snapshot, output, config)
+            report["ml_directory"] = str(output)
         if args.baselines:
             from volatility.baselines import save_baselines
 

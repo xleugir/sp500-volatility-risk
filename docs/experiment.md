@@ -101,3 +101,32 @@ Carry h[1] into the next close. This follows the [analytical variance recursion]
 | Maximum absolute error against arch at refits, all horizons in decimal variance | 2.67e-19 or less |
 
 With arch 9.0.0, a separate fixed-parameter replay of all 1,738 origins agreed with the daily GARCH means to within 8.68e-19 in decimal variance. Direct 20-term averages and a seeded exponentially weighted calculation reproduced HV20 and EWMA. Synthetic tests changed or removed every future price and preserved all three forecast histories through the cutoff. The final five origins lack complete targets. Model accuracy and the primary research question remain open.
+
+## 05 · Walk-forward tree regressors
+
+The same 35 close-time predictors and daily variance target were used for both estimators. Multiply the target by 10,000 during fitting and divide by 10,000 at prediction. This is a fixed unit convention and can affect the strength of tree regularization. Fit squared-error regressors and select by normalized QLIKE on decimal variances. Use the original three folds, one fit at each fold start. Freeze winners before any test forecasts. No early stopping or model selection on test outcomes.
+
+- RF uses 300 bootstrap trees. Minimum is the minimum sample count per leaf.
+- XGB uses 200 histogram trees, learning rate 0.03 and reg:squarederror. Minimum is min_child_weight, a lower bound on child Hessian mass.
+- Both use CPU, two threads and seed 42. The reference run used Python 3.12.10, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0 and XGBoost 3.5.0.
+
+### Development QLIKE only
+
+| Family | Depth | Minimum | Jan–Apr (82) | May–Aug (86) | Sep–Dec (79) | Pooled (247) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| RF | 4 | 5 | 0.616865 | 0.483769 | 0.549359 | 0.548933 |
+| RF | 4 | 20 | 0.454147 | 0.411738 | 0.492477 | 0.451641 |
+| RF | 8 | 5 | 0.607163 | 0.459572 | 0.589440 | 0.550106 |
+| RF | 8 | 20 | 0.465202 | 0.391546 | 0.512706 | 0.454750 |
+| XGB | 2 | 5 | 0.675520 | 0.507078 | 0.413229 | 0.532981 |
+| XGB | 2 | 15 | 0.551633 | 0.514291 | 0.382434 | 0.484515 |
+| XGB | 3 | 5 | 0.709262 | 0.667298 | 0.492963 | 0.625470 |
+| XGB | 3 | 15 | 0.565278 | 0.751277 | 0.444719 | 0.591479 |
+
+The smallest pooled loss within each family selects RF depth 4 with 20 samples per leaf and XGB depth 2 with child weight 15. No validation prediction needed the 1e-12 floor. The two RF depths with 20 samples per leaf differ by only 0.00311 in pooled loss and their order changes across folds. The 247 observations overlap and come from a single year. These selection losses cannot establish superiority over GARCH.
+
+### Frozen monthly settings and numerical audit
+
+The reference Windows run took 501.00 seconds, including 34.52 seconds through selection. The 84 monthly fit and prediction calls per model took 414.47 seconds for RF and 50.32 seconds for XGB in total. Both cover exactly the same 1,738 dates as the three benchmarks. The last five dates have incomplete targets. All 84 refit boundaries match the feature calendar. Rebuilding the models using only prices through each refit and predictors through each requested close reproduced six predictions for 2020-03-16, 2022-10-14 and 2026-12-01 within 3e-20 absolute decimal variance.
+
+RF needed no corrections. XGB produced 18 negative raw forecasts, independently reproduced across April (7), May (6), June (3) and September (2) of 2020. All 18 belong to the 1,733 scorable origins. Squared-error boosting allows negative additive predictions even on a positive target. The predeclared 1e-12 decimal variance floor keeps QLIKE defined but can lead to extremely large penalties for underestimation. Keep these dates in the primary evaluation and report their impact. No retuning or substitution was performed.
