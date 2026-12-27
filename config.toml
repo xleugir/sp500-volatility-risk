@@ -6,3 +6,11 @@ review_gap_days = 4
 [diagnostics]
 cutoff = "2020-01-01"
 lags = [5, 10, 20]
+
+[features]
+lags = [1, 2, 5, 10, 20]
+windows = [5, 10, 20, 60]
+
+[validation]
+boundaries = ["2019-01-01", "2019-05-01", "2019-09-01", "2020-01-01"]
+test_start = "2020-01-02"

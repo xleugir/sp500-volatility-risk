@@ -62,3 +62,19 @@ The ACF measures correlation at one specific lag. Ljung-Box Q jointly tests zero
 Lag-one ACF was -0.0358 for returns, 0.2737 for magnitudes and 0.2498 for squares. Large moves tend to cluster regardless of sign. The joint test on returns rejects at 10 and 20 lags at the nominal 5% level. This gives no trading rule or evidence of out-of-sample gains. Treat p-values as exploratory given conditional heteroskedasticity, heavy tails and multiple overlapping tests.
 
 A synthetic intervention changed all prices from the cutoff onward. Every development statistic remained identical. No forecasting parameters were chosen.
+
+## 03 · Causal predictors and forward variance
+
+Using the original snapshot, 2,495 returns yield 2,436 rows of 35 predictors and 2,431 complete targets. Each expanding training set starts at the 2017-03-24 origin. We chose consecutive four-month validation blocks by origin. A fold may end with labels realized in the following block. The next refit independently restricts training to completed labels. The final validation target must end strictly before 2020.
+
+| Fold | Last training origin | Last training label end | Train N | Validation origins | Validation N | Last validation label end |
+| --- | --- | --- | ---: | --- | ---: | --- |
+| 1 | 2018-12-24 | 2019-01-02 | 442 | 2019-01-02 to 2019-04-30 | 82 | 2019-05-07 |
+| 2 | 2019-04-24 | 2019-05-01 | 524 | 2019-05-01 to 2019-08-30 | 86 | 2019-09-09 |
+| 3 | 2019-08-26 | 2019-09-03 | 610 | 2019-09-03 to 2019-12-23 | 79 | 2019-12-31 |
+
+There are 247 validation origins. Adjacent targets share four returns, so this is a small, dependent sample. No tuning or scoring has taken place.
+
+The test calendar starts on 2020-01-02. That close reveals the label for 2019-12-24, which was excluded from validation but is now eligible for training. Four later pre-refit origins remain unavailable. Across 84 monthly blocks, training grows from 694 to 2,431 rows. The last block begins on 2026-12-01 and has no complete target. Of 1,738 test origins, 1,733 are scorable through 2026-11-23. These are counts of eligible dates, not model forecasts.
+
+A separate check using direct five-term sums of squared log price ratios reproduced all 2,431 aligned targets. All 87 training boundaries matched the fifth preceding observed session. On synthetic data, changing every later price changed the forward target while leaving predictors and available training labels unchanged. Truncating the price history at the same close also reproduced all predictors through that close.

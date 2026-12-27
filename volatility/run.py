@@ -38,6 +38,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=settings.pop("path"))
     parser.add_argument(
+        "--features",
+        action="store_true",
+        help="Build predictors, labels and purged calendars",
+    )
+    parser.add_argument(
         "--diagnostics",
         action="store_true",
         help="Save development tests and offline charts",
@@ -46,6 +51,14 @@ def main() -> None:
     try:
         snapshot = load_snapshot(args.data)
         report = audit(snapshot, **settings)
+        if args.features:
+            from volatility.validation import prepare
+
+            output = Path("artifacts") / "features" / snapshot.sha256
+            report["features"] = prepare(
+                snapshot, output, config["features"], config["validation"]
+            )
+            report["feature_directory"] = str(output)
         if args.diagnostics:
             from volatility.charts import save_diagnostics
 

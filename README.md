@@ -2,7 +2,21 @@
 
 **Research question.** Do Random Forest or XGBoost achieve lower mean QLIKE than GARCH(1,1) on the same rolling five-session forecasts? HV20 and EWMA are additional benchmarks. A negative result is informative.
 
-**Milestone 2 of 9** covers data validation, stationarity and volatility clustering. On 757 pre-2020 observations, the lag-one correlation is −0.036 for signed returns and +0.274 for absolute returns. The model comparison is pending.
+**Milestone 3 of 9** covers data validation, statistical diagnostics, predictors and chronological splits. There are 1,733 eligible test origins on the reference snapshot. The model comparison is pending.
+
+## Build the supervised dataset
+
+After installation, run the following command at the repository root.
+
+```powershell
+.\.venv\Scripts\python.exe -m volatility.run --data data/raw/SP500.csv --features
+```
+
+The CLI prints counts and saves three local files under `artifacts/features/<sha256>/`. The reference run starts on 2017-03-24 after 60 observed returns. The first 59 return dates lack a full window.
+
+- `predictors.csv` contains 35 features indexed by origin. At close t use the decimal return r, its absolute value, square and negative part min(r, 0). Add lags 1, 2, 5, 10 and 20 of the first three quantities. For each trailing window of 5, 10, 20 and 60 sessions ending at t, compute mean squared return, mean absolute return, cumulative log return and downside deviation. The latter is the square root of the mean of min(r, 0)² over **all** sessions in the window. No imputation, scaling, dates or price levels enter the feature matrix.
+- `targets.csv` contains the first and last observed target dates and the mean of the next five squared returns, excluding t. This is a noisy proxy for daily variance under a zero-mean assumption. Annualized volatility in percent is `100 * sqrt(252 * v)`. Five-session log-return standard deviation in decimals is `sqrt(5 * v)` assuming uncorrelated increments. The final five feature rows have incomplete targets and remain available for forecasting.
+- `calendar.json` records three expanding validation splits and monthly test blocks. Only labels ending on or before the refit close may enter training. All validation labels end before 2020. See the [split audit](docs/experiment.md#03--causal-predictors-and-forward-variance) for exact dates and counts.
 
 ## Explore the diagnostics
 
