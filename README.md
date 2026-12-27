@@ -2,7 +2,23 @@
 
 **Research question.** Do Random Forest or XGBoost achieve lower mean QLIKE than GARCH(1,1) on the same rolling five-session forecasts? HV20 and EWMA are additional benchmarks. A negative result is informative.
 
-**Milestone 1 of 9** covers offline ingestion, calendar checks and decimal log returns. The model comparison is pending. The independent audit includes an HV20 reference for later verification.
+**Milestone 2 of 9** covers data validation, stationarity and volatility clustering. On 757 pre-2020 observations, the lag-one correlation is −0.036 for signed returns and +0.274 for absolute returns. The model comparison is pending.
+
+## Explore the diagnostics
+
+Run this command from the project root after installation.
+
+```powershell
+.\.venv\Scripts\python.exe -m volatility.run --data data/raw/SP500.csv --diagnostics
+```
+
+Open the reported folder under `artifacts/diagnostics/<sha256>/`. The two interactive charts work offline and contain daily series. Keep them local.
+
+- `development.json` contains return moments, ADF, KPSS, warnings, autocorrelations and Ljung-Box statistics through December 2019.
+- `development.html` compares the daily return series with the first 20 autocorrelations of returns, magnitudes and squares.
+- `retrospective.html` shows the entire return history, shading 2020 onward. Exclude this view from model selection.
+
+The [experiment log](docs/experiment.md) gives test specifications, aggregate results and limitations. The independent HV20 reference remains separate.
 
 ## Reproduce the audit
 
@@ -26,7 +42,7 @@ For the Linux audit and synthetic tests, install just the current dependencies.
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -c requirements.lock numpy pandas pytest ruff
+python -m pip install -c requirements.lock numpy pandas statsmodels plotly pytest ruff
 python -m pytest -q
 python -m ruff check .
 python -m ruff format --check .

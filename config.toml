@@ -2,3 +2,7 @@
 path = "data/raw/SP500.csv"
 reference_sha256 = "6eda7bffade20c0bbebc057deda82b1ae29c00778eeeca6035907907f85d34a2"
 review_gap_days = 4
+
+[diagnostics]
+cutoff = "2020-01-01"
+lags = [5, 10, 20]

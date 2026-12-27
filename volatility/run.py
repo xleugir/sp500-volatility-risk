@@ -6,12 +6,11 @@ import json
 import tomllib
 from pathlib import Path
 
-from volatility.data import load_snapshot, log_returns
+from volatility.data import Snapshot, load_snapshot, log_returns
 
 
-def audit(path: Path, reference_sha256: str, review_gap_days: int) -> dict:
+def audit(snapshot: Snapshot, reference_sha256: str, review_gap_days: int) -> dict:
     """Report observed counts and calendar anomalies without exporting prices."""
-    snapshot = load_snapshot(path)
     prices = snapshot.prices
     returns = log_returns(prices)
     return {
@@ -34,12 +33,25 @@ def audit(path: Path, reference_sha256: str, review_gap_days: int) -> dict:
 def main() -> None:
     """Print a JSON audit for the configured snapshot or a user-supplied path."""
     with Path("config.toml").open("rb") as stream:
-        settings = tomllib.load(stream)["data"]
+        config = tomllib.load(stream)
+    settings = config["data"]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=settings.pop("path"))
+    parser.add_argument(
+        "--diagnostics",
+        action="store_true",
+        help="Save development tests and offline charts",
+    )
     args = parser.parse_args()
     try:
-        report = audit(args.data, **settings)
+        snapshot = load_snapshot(args.data)
+        report = audit(snapshot, **settings)
+        if args.diagnostics:
+            from volatility.charts import save_diagnostics
+
+            output = Path("artifacts") / "diagnostics" / snapshot.sha256
+            save_diagnostics(snapshot, output, **config["diagnostics"])
+            report["diagnostics"] = str(output)
     except (OSError, ValueError, csv.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(report, indent=2))
