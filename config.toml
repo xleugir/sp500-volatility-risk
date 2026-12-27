@@ -14,3 +14,7 @@ windows = [5, 10, 20, 60]
 [validation]
 boundaries = ["2019-01-01", "2019-05-01", "2019-09-01", "2020-01-01"]
 test_start = "2020-01-02"
+
+[baselines]
+decay = 0.94
+iteration_limits = [200, 1000]

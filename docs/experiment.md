@@ -78,3 +78,26 @@ There are 247 validation origins. Adjacent targets share four returns, so this i
 The test calendar starts on 2020-01-02. That close reveals the label for 2019-12-24, which was excluded from validation but is now eligible for training. Four later pre-refit origins remain unavailable. Across 84 monthly blocks, training grows from 694 to 2,431 rows. The last block begins on 2026-12-01 and has no complete target. Of 1,738 test origins, 1,733 are scorable through 2026-11-23. These are counts of eligible dates, not model forecasts.
 
 A separate check using direct five-term sums of squared log price ratios reproduced all 2,431 aligned targets. All 87 training boundaries matched the fifth preceding observed session. On synthetic data, changing every later price changed the forward target while leaving predictors and available training labels unchanged. Truncating the price history at the same close also reproduced all predictors through that close.
+
+## 04 · Statistical benchmarks
+
+Fixed HV20 and EWMA (decay 0.94) before scoring. The zero-mean normal GARCH(1,1) fit uses expanding histories of 758 to 2,495 observed returns, including each monthly refit close. Conditional variance h is in squared percentage points. At origin t the fitted state h[t] is the variance for today's return. Compute the next state once from the observed shock.
+
+```text
+h[1] = omega + alpha * (100 * r[t])² + beta * h[t]
+h[j] = omega + (alpha + beta) * h[j-1]   for j = 2 through 5
+forecast = mean(h[1], ..., h[5]) / 10000
+```
+
+Carry h[1] into the next close. This follows the [analytical variance recursion](https://arch.readthedocs.io/en/latest/univariate/forecasting.html). Enforce a positive intercept and nonnegative shock and state weights. Flag persistence within 1e-8 of unity and reject values above 1 + 1e-8. At unity a finite long-run variance cannot be assumed. The numerical policy allows 200 optimizer iterations, then a logged retry up to 1,000. Stop on repeated failure. Reject missing, non-finite or non-positive forecasts.
+
+| Check on the original snapshot | Result |
+| --- | ---: |
+| Origins per model, 2020-01-02 through 2026-12-01 | 1,738 |
+| Missing forecasts per model | 0 |
+| Complete targets through 2026-11-23 | 1,733 |
+| Monthly fits / failed attempts / boundary fits | 84 / 0 / 0 |
+| Persistence minimum / median / maximum | 0.952613 / 0.981532 / 0.991145 |
+| Maximum absolute error against arch at refits, all horizons in decimal variance | 2.67e-19 or less |
+
+With arch 9.0.0, a separate fixed-parameter replay of all 1,738 origins agreed with the daily GARCH means to within 8.68e-19 in decimal variance. Direct 20-term averages and a seeded exponentially weighted calculation reproduced HV20 and EWMA. Synthetic tests changed or removed every future price and preserved all three forecast histories through the cutoff. The final five origins lack complete targets. Model accuracy and the primary research question remain open.

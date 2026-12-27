@@ -38,6 +38,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=settings.pop("path"))
     parser.add_argument(
+        "--baselines",
+        action="store_true",
+        help="Forecast HV20, EWMA and GARCH after each close",
+    )
+    parser.add_argument(
         "--features",
         action="store_true",
         help="Build predictors, labels and purged calendars",
@@ -51,6 +56,17 @@ def main() -> None:
     try:
         snapshot = load_snapshot(args.data)
         report = audit(snapshot, **settings)
+        if args.baselines:
+            from volatility.baselines import save_baselines
+
+            output = Path("artifacts") / "baselines" / snapshot.sha256
+            report["baselines"] = save_baselines(
+                snapshot,
+                output,
+                config["validation"]["test_start"],
+                **config["baselines"],
+            )
+            report["baseline_directory"] = str(output)
         if args.features:
             from volatility.validation import prepare
 

@@ -2,7 +2,25 @@
 
 **Research question.** Do Random Forest or XGBoost achieve lower mean QLIKE than GARCH(1,1) on the same rolling five-session forecasts? HV20 and EWMA are additional benchmarks. A negative result is informative.
 
-**Milestone 3 of 9** covers data validation, statistical diagnostics, predictors and chronological splits. There are 1,733 eligible test origins on the reference snapshot. The model comparison is pending.
+**Milestone 4 of 9** adds three variance benchmarks. Each covers 1,738 origins including 1,733 with complete forward targets. The five-model comparison is pending.
+
+## Forecast the statistical benchmarks
+
+After installation, run the following command at the repository root.
+
+```powershell
+.\.venv\Scripts\python.exe -m volatility.run --data data/raw/SP500.csv --baselines
+```
+
+The output directory is `artifacts/baselines/<sha256>/`. Check that `summary.json` reports `complete` before using `forecasts.csv`. A failed rerun marks the summary incomplete and an earlier CSV may remain. The CSV stores one row per closing date, with three forecasts of **average daily variance in decimal units over the next five sessions**. The latest annualized percentages are unscored estimates. Keep all daily outputs local.
+
+| Model | After each close |
+| --- | --- |
+| HV20 | Average the last 20 squared log returns including today, without demeaning. |
+| EWMA | Seed with the first 20 squared returns averaged once. Starting at return 21, retain 94% of the previous variance and add 6% of today's square. Expected variance is flat across horizons. |
+| GARCH(1,1) | Estimate a zero-mean Gaussian model on 100 times decimal returns through the first observed close each month. Filter daily with the same parameters for the rest of the month. Average five analytical variance forecasts and divide by 10,000. |
+
+The GARCH likelihood uses observed returns directly, so it requires no forward labels. The [experiment log](docs/experiment.md) documents the recurrence, convergence checks and numerical comparisons. The fit journal `fits.json` records every attempt and warning. No fallback model is used.
 
 ## Build the supervised dataset
 
@@ -56,7 +74,7 @@ For the Linux audit and synthetic tests, install just the current dependencies.
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -c requirements.lock numpy pandas statsmodels plotly pytest ruff
+python -m pip install -c requirements.lock numpy pandas statsmodels arch plotly pytest ruff
 python -m pytest -q
 python -m ruff check .
 python -m ruff format --check .
