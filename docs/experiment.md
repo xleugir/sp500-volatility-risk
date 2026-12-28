@@ -148,3 +148,11 @@ A separate check rebuilt the five-term targets from price ratios, recomputed all
 The original floor failures motivated a separate positive-link model after inspection of the evaluation period. The [Gamma report](gamma.md) records all eight configurations and their results. G3 won on 247 development origins (QLIKE 0.432934). The gap between fitted and validation losses warrants caution. No evaluation losses entered selection.
 
 All 84 refits satisfied the label-end cutoff. An independent calculation from log price differences reproduced QLIKE 0.588408 on 1,733 common origins. No Gamma forecast needed flooring. Higher stress losses outweighed lower non-stress losses versus GARCH. The primary paired interval spans zero. Original forecast files, evaluation summary and published results retained their hashes. Future unseen data are needed for confirmation.
+
+## Milestone 7 — five-session market risk
+
+The [risk tables](risk.md) use the original five streams, including the original XGBoost floor corrections. Gamma remains exploratory. No thresholds were tuned against realized losses. The primary grid starts at the first forecast close and advances by five observed sessions. All five offsets were independently checked using price ratios, standard normal quantiles and binomial log probabilities for 50 model-level-offset combinations.
+
+At 95%, GARCH and XGBoost each had 18 hits in 347 windows, but mean realized log losses on their respective hits were 4.5319% and 5.6819%. At 99%, the asymptotic Kupiec p-values for HV20 and XGBoost were 0.03669 and 0.01289. These are individual tests without multiplicity adjustment. Exact binomial intervals and asymptotic likelihood tests can disagree in small tails. All primary independence tables had sparse expected transitions.
+
+For GARCH at 99%, mean loss exceeded mean predicted ES on four hits by 0.6421 log percentage points. The all-window residual was −0.53853 points. Severity estimates are noisy and calendar-sensitive. The full and reset drawdowns share the same 2020 episode.

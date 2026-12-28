@@ -1,3 +1,6 @@
+[risk]
+levels = [0.95, 0.99]
+
 [data]
 path = "data/raw/SP500.csv"
 reference_sha256 = "6eda7bffade20c0bbebc057deda82b1ae29c00778eeeca6035907907f85d34a2"

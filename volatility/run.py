@@ -38,6 +38,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=settings.pop("path"))
     parser.add_argument(
+        "--risk",
+        action="store_true",
+        help="Backtest five-session risk using existing forecasts",
+    )
+    parser.add_argument(
         "--gamma",
         action="store_true",
         help="Run the separate exploratory Gamma comparison",
@@ -114,6 +119,17 @@ def main() -> None:
             output = Path("artifacts") / "diagnostics" / snapshot.sha256
             save_diagnostics(snapshot, output, **config["diagnostics"])
             report["diagnostics"] = str(output)
+        if args.risk:
+            from volatility.risk import run_risk
+
+            results = run_risk(
+                snapshot,
+                Path("artifacts"),
+                config["validation"]["test_start"],
+                **config["risk"],
+            )
+            report["risk"] = results["drawdowns"]
+            report["risk_directory"] = str(Path("artifacts") / "risk" / snapshot.sha256)
         if args.gamma:
             from volatility.gamma import run_gamma
 

@@ -1,5 +1,19 @@
 # Financial Volatility Forecasting & Market Risk Engine
 
+## Milestone 7 of 9 — Five-session risk
+
+The [risk report](docs/risk.md) covers the original five models. GARCH breached its normal VaR 18 times at 95% and 4 times at 99% across 347 non-overlapping windows. Its 99% count ranges from 4 to 8 across starting offsets. The small number of hits limits inference. The index's deepest decline was 33.92% from 2020-02-19 to 2020-03-23, with recovery on 2020-08-18.
+
+After generating the baseline and ML forecasts for the same CSV, run the following command. No refit or network access is needed for this step.
+
+```powershell
+.\.venv\Scripts\python.exe -m volatility.run --data data/raw/SP500.csv --risk
+```
+
+In `artifacts/risk/<sha256>/`, `daily.csv` stores log percentage losses, normal VaR, ES and hit indicators by origin, model and confidence level. The last five losses and hit indicators are unavailable. `drawdowns.csv` holds signed decimal drawdowns. `summary.json` contains all five offsets separately and `results.md` is the generated aggregate report. Only use completed runs with a matching snapshot.
+
+## Forecast comparison
+
 **Milestone 6 bis.** The separate [exploratory XGBoost Gamma study](docs/gamma.md) eliminated floor corrections and achieved QLIKE 0.588408 versus 0.448011 for GARCH. The original evaluation below remains unchanged. With local baseline and ML forecasts available, run `.\.venv\Scripts\python.exe -m volatility.run --data data/raw/SP500.csv --gamma`.
 
 **Research question.** Do Random Forest or XGBoost achieve lower mean QLIKE than GARCH(1,1) on the same rolling five-session forecasts? HV20 and EWMA are additional benchmarks. A negative result is informative.
