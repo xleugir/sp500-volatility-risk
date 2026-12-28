@@ -34,3 +34,12 @@ learning_rate = 0.03
 objective = "reg:squarederror"
 max_depth = [2, 3]
 min_child_weight = [5, 15]
+
+[evaluation]
+seed = 42
+replications = 2000
+blocks = [20, 5, 60]
+stress_quantile = 0.90
+min_history = 252
+covid = ["2020-02-19", "2020-04-30"]
+year_2022 = ["2022-01-01", "2022-12-31"]

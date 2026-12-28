@@ -38,6 +38,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=settings.pop("path"))
     parser.add_argument(
+        "--evaluate",
+        action="store_true",
+        help="Score existing forecast files without refitting",
+    )
+    parser.add_argument(
         "--ml",
         action="store_true",
         help="Tune on development folds and forecast with frozen settings",
@@ -78,6 +83,18 @@ def main() -> None:
                 **config["baselines"],
             )
             report["baseline_directory"] = str(output)
+        if args.evaluate:
+            from volatility.evaluation import evaluate
+
+            output = Path("artifacts") / "evaluation" / snapshot.sha256
+            results = evaluate(
+                snapshot,
+                Path("artifacts"),
+                config["validation"]["test_start"],
+                config["evaluation"],
+            )
+            report["evaluation"] = results["scores"]["all"]
+            report["evaluation_directory"] = str(output)
         if args.features:
             from volatility.validation import prepare
 

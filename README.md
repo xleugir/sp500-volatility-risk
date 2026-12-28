@@ -2,9 +2,31 @@
 
 **Research question.** Do Random Forest or XGBoost achieve lower mean QLIKE than GARCH(1,1) on the same rolling five-session forecasts? HV20 and EWMA are additional benchmarks. A negative result is informative.
 
-**Milestone 5 of 9** adds expanding-window tree regressors to three variance benchmarks. Model selection uses only 2019 validation losses. The five-model out-of-sample comparison is pending.
+**Milestone 6 of 9. Neither tree model achieved lower mean QLIKE than GARCH(1,1).** All five models supplied 1,738 forecasts with zero missing. The final five targets are incomplete. Scores below use the same 1,733 rolling origins from 2020-01-02 through 2026-11-23. MAE and RMSE are in annualized volatility percentage points. Lower is better.
 
-**Numerical limitation.** All five models cover the same 1,738 origins. XGBoost required the predeclared variance floor on 18 of 1,733 scorable dates. These observations remain in the evaluation and can dominate mean QLIKE.
+| Model | Mean QLIKE | MAE | RMSE |
+| --- | ---: | ---: | ---: |
+| GARCH | 0.448011 | 5.9520 | 9.2816 |
+| EWMA | 0.502564 | 6.5167 | 10.5483 |
+| HV20 | 0.546037 | 6.4192 | 10.7786 |
+| Random Forest | 0.571369 | 6.2706 | 11.4994 |
+| XGBoost | 2,947,199.723193 | 6.8159 | 12.4346 |
+
+GARCH reduced mean QLIKE by 17.95% relative to HV20. Random Forest minus GARCH averaged +0.123358. Its descriptive 95% paired circular bootstrap interval with 20-session blocks spans zero [−0.017408, 0.351491]. The sample ranking alone leaves substantial uncertainty. On 185 origins with historically high HV20, Random Forest lost considerably more than GARCH. Outside that regime their mean QLIKE values were close (0.458369 and 0.452987).
+
+**Numerical limitation.** The 18 negative XGBoost predictions corrected to the predeclared 1e-12 floor account for 99.99998% of its total QLIKE. This result is highly sensitive to the floor and the unconstrained regression objective. All dates remain included.
+
+## Reproduce the comparison
+
+After installation, run the three commands below from the repository root. If both forecast runs are already complete for the same snapshot and configuration, only the last command is needed.
+
+```powershell
+.\.venv\Scripts\python.exe -m volatility.run --data data/raw/SP500.csv --baselines
+.\.venv\Scripts\python.exe -m volatility.run --data data/raw/SP500.csv --ml
+.\.venv\Scripts\python.exe -m volatility.run --data data/raw/SP500.csv --evaluate
+```
+
+The evaluation checks both run statuses, source digests, exact dates and positive finite predictions. It stops on a mismatch. The local folder `artifacts/evaluation/<sha256>/` contains daily errors and forecasts in `daily.csv` (individual QLIKE losses and inputs), aggregate metrics in `summary.json` and the generated `results.md`. Only [aggregate tables](docs/results.md) are published. See the [experiment log](docs/experiment.md) for limitations, stress definitions and checks.
 
 ## Select and refit the tree models
 
