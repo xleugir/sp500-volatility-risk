@@ -1,3 +1,9 @@
+[smoke]
+start = "2018-01-02"
+end = "2020-02-28"
+trees = 5
+replications = 100
+
 [risk]
 levels = [0.95, 0.99]
 

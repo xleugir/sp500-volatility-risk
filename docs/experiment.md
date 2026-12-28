@@ -162,3 +162,9 @@ For GARCH at 99%, mean loss exceeded mean predicted ES on four hits by 0.6421 lo
 The four Plotly views read the original five streams by snapshot digest. The reference run displayed 1,733 completed origins, GARCH QLIKE 0.448011, 18 primary 95% breaches in 347 windows and the 2020 drawdown of −33.925%. Five pending origins are kept outside the scores. The last close has its own view with annualized volatility, five-session standard deviation and conditional risk estimates.
 
 Offline Streamlit tests use synthetic prices with an intentionally different final forecast. They exercise missing inputs, filters, navigation, an interrupted risk run, unit conversion and preservation of artifact timestamps. No deployment or retraining is required for interaction.
+
+## 09 · Reproduction audit
+
+The Python 3.12.10 environment matched all 53 pinned versions. A new full run including the separate Gamma experiment reproduced both published evaluation and risk tables. All three development folds ended before 2020 and all 84 monthly training boundaries per supervised run satisfied the label cutoff. GARCH retained mean QLIKE 0.448011 on 1,733 common origins. The synthetic smoke run used 564 generated closes and two monthly fits. Its 37 scored origins are excluded from the empirical analysis.
+
+The baseline and Gamma forecast files matched earlier SHA-256 digests. The joint ML file and downstream daily evaluation and risk files differed. Across the six nonempty samples and six models, the largest absolute change in QLIKE, MAE or RMSE was 1.78 × 10⁻¹⁵, in overall Random Forest RMSE. The original daily rows were unavailable for a pairwise comparison. Ten predictions with the same fitted January 2020 forest and two workers showed a maximum spread of 5.42 × 10⁻²⁰ in variance. Three serial predictions had zero spread. This is consistent with floating-point summation order. Compare numerical results with tolerance and audit calendar and breach counts separately.

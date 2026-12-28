@@ -1,4 +1,4 @@
-"""Command-line entry point for the offline data audit."""
+"""Command-line entry point for the offline forecast and risk pipeline."""
 
 import argparse
 import csv
@@ -72,20 +72,36 @@ def main() -> None:
         action="store_true",
         help="Save development tests and offline charts",
     )
+    parser.add_argument(
+        "--mode",
+        choices=("full", "smoke"),
+        help="Run all core stages on real or synthetic data",
+    )
     args = parser.parse_args()
+    if args.mode:
+        args.ml = args.baselines = args.features = True
+        args.evaluate = args.diagnostics = args.risk = True
+    root = Path("artifacts")
+    if args.mode == "smoke":
+        from volatility.smoke import synthetic_input
+
+        root = root / "smoke"
+        args.data = synthetic_input(root, config)
     try:
         snapshot = load_snapshot(args.data)
         report = audit(snapshot, **settings)
+        if args.mode == "smoke":
+            report["snapshot"] = "synthetic"
         if args.ml:
             from volatility.ml import save_ml
 
-            output = Path("artifacts") / "ml" / snapshot.sha256
+            output = root / "ml" / snapshot.sha256
             report["ml"] = save_ml(snapshot, output, config)
             report["ml_directory"] = str(output)
         if args.baselines:
             from volatility.baselines import save_baselines
 
-            output = Path("artifacts") / "baselines" / snapshot.sha256
+            output = root / "baselines" / snapshot.sha256
             report["baselines"] = save_baselines(
                 snapshot,
                 output,
@@ -96,10 +112,10 @@ def main() -> None:
         if args.evaluate:
             from volatility.evaluation import evaluate
 
-            output = Path("artifacts") / "evaluation" / snapshot.sha256
+            output = root / "evaluation" / snapshot.sha256
             results = evaluate(
                 snapshot,
-                Path("artifacts"),
+                root,
                 config["validation"]["test_start"],
                 config["evaluation"],
             )
@@ -108,7 +124,7 @@ def main() -> None:
         if args.features:
             from volatility.validation import prepare
 
-            output = Path("artifacts") / "features" / snapshot.sha256
+            output = root / "features" / snapshot.sha256
             report["features"] = prepare(
                 snapshot, output, config["features"], config["validation"]
             )
@@ -116,7 +132,7 @@ def main() -> None:
         if args.diagnostics:
             from volatility.charts import save_diagnostics
 
-            output = Path("artifacts") / "diagnostics" / snapshot.sha256
+            output = root / "diagnostics" / snapshot.sha256
             save_diagnostics(snapshot, output, **config["diagnostics"])
             report["diagnostics"] = str(output)
         if args.risk:
@@ -124,16 +140,16 @@ def main() -> None:
 
             results = run_risk(
                 snapshot,
-                Path("artifacts"),
+                root,
                 config["validation"]["test_start"],
                 **config["risk"],
             )
             report["risk"] = results["drawdowns"]
-            report["risk_directory"] = str(Path("artifacts") / "risk" / snapshot.sha256)
+            report["risk_directory"] = str(root / "risk" / snapshot.sha256)
         if args.gamma:
             from volatility.gamma import run_gamma
 
-            report["gamma"] = run_gamma(snapshot, Path("artifacts"), config)
+            report["gamma"] = run_gamma(snapshot, root, config)
     except (OSError, ValueError, csv.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(report, indent=2))
