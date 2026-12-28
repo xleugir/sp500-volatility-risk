@@ -142,3 +142,9 @@ The retrospective 2020 shock window favored GARCH. EWMA had the lowest mean QLIK
 All 18 corrected XGBoost predictions remain in the evaluation. They account for 99.99998% of its loss because realized variance divided by 1e-12 can be enormous. The broad bootstrap range reflects the concentration of these errors. The result concerns this specific regression and floor convention. No models or evaluation windows were changed.
 
 A separate check rebuilt the five-term targets from price ratios, recomputed all 15 overall metrics and reproduced all 185 stress flags using prior empirical quantiles. A second implementation using circular block sums reproduced the six paired intervals.
+
+## Milestone 6 bis — exploratory Gamma regression
+
+The original floor failures motivated a separate positive-link model after inspection of the evaluation period. The [Gamma report](gamma.md) records all eight configurations and their results. G3 won on 247 development origins (QLIKE 0.432934). The gap between fitted and validation losses warrants caution. No evaluation losses entered selection.
+
+All 84 refits satisfied the label-end cutoff. An independent calculation from log price differences reproduced QLIKE 0.588408 on 1,733 common origins. No Gamma forecast needed flooring. Higher stress losses outweighed lower non-stress losses versus GARCH. The primary paired interval spans zero. Original forecast files, evaluation summary and published results retained their hashes. Future unseen data are needed for confirmation.

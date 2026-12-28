@@ -48,15 +48,25 @@ def fit_block(
     y = labels.loc[train, "variance"].to_numpy()
     if not np.isfinite(y).all() or (y < 0).any():
         raise ValueError("Invalid training variance")
+    gamma = params.get("objective") == "reg:gamma"
+    if gamma and (y <= 0).any():
+        raise ValueError("Gamma requires strictly positive training targets")
     model = MODELS[name](**params)
     start = perf_counter()
     model.fit(x.loc[train], y * SCALE)
     raw = np.asarray(model.predict(x.loc[dates]), dtype=float) / SCALE
+    if gamma and (raw <= 0).any():
+        raise ValueError("Non-positive raw Gamma forecast")
     predictions = positive(raw)
-    return predictions, {
+    metrics = {
         "seconds": perf_counter() - start,
         "floored": int((raw < FLOOR).sum()),
     }
+    if gamma:
+        fitted = np.asarray(model.predict(x.loc[train]), dtype=float) / SCALE
+        metrics["train_qlike"] = float(qlike(y, fitted).mean())
+        metrics["min_raw"] = float(raw.min())
+    return predictions, metrics
 
 
 def evaluate(
@@ -106,13 +116,13 @@ def walk_forward(
 ) -> tuple[pd.DataFrame, list[dict]]:
     """Apply selected settings to monthly refits, including incomplete live origins."""
     table = pd.DataFrame(
-        index=x.loc[test_start:].index, columns=list(MODELS), dtype=float
+        index=x.loc[test_start:].index, columns=list(selected), dtype=float
     )
     journal = []
     for dates in monthly_origins(x.index, test_start):
         record = split_record(labels, dates)
-        for name in MODELS:
-            pred, record[name] = fit_block(name, selected[name], x, labels, dates)
+        for name, params in selected.items():
+            pred, record[name] = fit_block(name, params, x, labels, dates)
             table.loc[dates, name] = pred
         journal.append(record)
     if not np.isfinite(table.to_numpy()).all() or (table <= 0).any().any():

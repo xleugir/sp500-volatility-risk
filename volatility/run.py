@@ -38,6 +38,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=settings.pop("path"))
     parser.add_argument(
+        "--gamma",
+        action="store_true",
+        help="Run the separate exploratory Gamma comparison",
+    )
+    parser.add_argument(
         "--evaluate",
         action="store_true",
         help="Score existing forecast files without refitting",
@@ -109,6 +114,10 @@ def main() -> None:
             output = Path("artifacts") / "diagnostics" / snapshot.sha256
             save_diagnostics(snapshot, output, **config["diagnostics"])
             report["diagnostics"] = str(output)
+        if args.gamma:
+            from volatility.gamma import run_gamma
+
+            report["gamma"] = run_gamma(snapshot, Path("artifacts"), config)
     except (OSError, ValueError, csv.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(report, indent=2))

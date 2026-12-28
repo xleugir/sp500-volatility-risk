@@ -1,5 +1,7 @@
 # Financial Volatility Forecasting & Market Risk Engine
 
+**Milestone 6 bis.** The separate [exploratory XGBoost Gamma study](docs/gamma.md) eliminated floor corrections and achieved QLIKE 0.588408 versus 0.448011 for GARCH. The original evaluation below remains unchanged. With local baseline and ML forecasts available, run `.\.venv\Scripts\python.exe -m volatility.run --data data/raw/SP500.csv --gamma`.
+
 **Research question.** Do Random Forest or XGBoost achieve lower mean QLIKE than GARCH(1,1) on the same rolling five-session forecasts? HV20 and EWMA are additional benchmarks. A negative result is informative.
 
 **Milestone 6 of 9. Neither tree model achieved lower mean QLIKE than GARCH(1,1).** All five models supplied 1,738 forecasts with zero missing. The final five targets are incomplete. Scores below use the same 1,733 rolling origins from 2020-01-02 through 2026-11-23. MAE and RMSE are in annualized volatility percentage points. Lower is better.

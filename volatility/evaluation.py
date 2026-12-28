@@ -75,7 +75,7 @@ def scores(actual: pd.Series, forecasts: pd.DataFrame, losses: pd.DataFrame) -> 
         return {}
     result = {}
     realized = 100 * np.sqrt(252 * actual)
-    for model in MODELS:
+    for model in forecasts.columns:
         error = 100 * np.sqrt(252 * forecasts[model]) - realized
         below = error < 0
         result[model] = {
@@ -113,10 +113,12 @@ def circular_interval(
     return np.quantile(means, [0.025, 0.975]).tolist()
 
 
-def paired_intervals(losses: pd.DataFrame, settings: dict) -> dict:
+def paired_intervals(
+    losses: pd.DataFrame, settings: dict, models: tuple[str, ...] = ("rf", "xgb")
+) -> dict:
     """Negative paired differences favor the tree model over GARCH."""
     result = {}
-    for model in ("rf", "xgb"):
+    for model in models:
         delta = (losses[model] - losses["GARCH"]).to_numpy()
         intervals = {
             str(b): circular_interval(
