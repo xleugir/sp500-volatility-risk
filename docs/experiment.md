@@ -156,3 +156,9 @@ The [risk tables](risk.md) use the original five streams, including the original
 At 95%, GARCH and XGBoost each had 18 hits in 347 windows, but mean realized log losses on their respective hits were 4.5319% and 5.6819%. At 99%, the asymptotic Kupiec p-values for HV20 and XGBoost were 0.03669 and 0.01289. These are individual tests without multiplicity adjustment. Exact binomial intervals and asymptotic likelihood tests can disagree in small tails. All primary independence tables had sparse expected transitions.
 
 For GARCH at 99%, mean loss exceeded mean predicted ES on four hits by 0.6421 log percentage points. The all-window residual was −0.53853 points. Severity estimates are noisy and calendar-sensitive. The full and reset drawdowns share the same 2020 episode.
+
+## Milestone 8 — local Streamlit dashboard
+
+The four Plotly views read the original five streams by snapshot digest. The reference run displayed 1,733 completed origins, GARCH QLIKE 0.448011, 18 primary 95% breaches in 347 windows and the 2020 drawdown of −33.925%. Five pending origins are kept outside the scores. The last close has its own view with annualized volatility, five-session standard deviation and conditional risk estimates.
+
+Offline Streamlit tests use synthetic prices with an intentionally different final forecast. They exercise missing inputs, filters, navigation, an interrupted risk run, unit conversion and preservation of artifact timestamps. No deployment or retraining is required for interaction.

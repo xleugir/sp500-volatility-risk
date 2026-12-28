@@ -1,5 +1,25 @@
 # Financial Volatility Forecasting & Market Risk Engine
 
+## Milestone 8 of 9 — Local dashboard
+
+Run from the repository root in PowerShell with the project environment installed. If the matching baseline, ML, evaluation and risk files already exist, skip the first command.
+
+```powershell
+.\.venv\Scripts\python.exe -m volatility.run --data data/raw/SP500.csv --baselines --ml --evaluate --risk
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Open [the local dashboard](http://127.0.0.1:8501) and stop the server with Ctrl+C in its terminal. The project configuration binds Streamlit to loopback. Keep the CSV, daily results and server private. The app reads local artifacts without fitting models. File modification times invalidate cached data on rerun. When several snapshots are available, select the matching SHA-256.
+
+| View | What to explore |
+| --- | --- |
+| Forecasts | Filter dates and regimes, inspect one model and compare all five over identical completed targets. Paired bootstrap intervals always cover the full evaluation period. |
+| Market risk | Switch confidence level and starting offset. Inspect breaches, coverage, independence and severity. The daily monitoring count uses overlapping windows. |
+| Drawdown | Compare full price history with the running high reset at the start of the test. |
+| Latest close | Inspect the five-session estimates at the final local close. This origin has no realized target. |
+
+The original XGBoost series retains its floor corrections. The separate Gamma experiment remains outside the five-model dashboard. Filters apply to the current view. Charts use the forecast origin on the horizontal axis except for drawdown, which uses observation dates.
+
 ## Milestone 7 of 9 — Five-session risk
 
 The [risk report](docs/risk.md) covers the original five models. GARCH breached its normal VaR 18 times at 95% and 4 times at 99% across 347 non-overlapping windows. Its 99% count ranges from 4 to 8 across starting offsets. The small number of hits limits inference. The index's deepest decline was 33.92% from 2020-02-19 to 2020-03-23, with recovery on 2020-08-18.
