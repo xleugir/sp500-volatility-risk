@@ -1,0 +1,68 @@
+[smoke]
+start = "2018-01-02"
+end = "2020-02-28"
+trees = 5
+replications = 100
+
+[risk]
+levels = [0.95, 0.99]
+
+[data]
+path = "data/raw/SP500.csv"
+reference_sha256 = "6eda7bffade20c0bbebc057deda82b1ae29c00778eeeca6035907907f85d34a2"
+review_gap_days = 4
+
+[diagnostics]
+cutoff = "2020-01-01"
+lags = [5, 10, 20]
+
+[features]
+lags = [1, 2, 5, 10, 20]
+windows = [5, 10, 20, 60]
+
+[validation]
+boundaries = ["2019-01-01", "2019-05-01", "2019-09-01", "2020-01-01"]
+test_start = "2020-01-02"
+
+[baselines]
+decay = 0.94
+iteration_limits = [200, 1000]
+
+[ml]
+seed = 42
+threads = 2
+
+[ml.rf]
+n_estimators = 300
+max_depth = [4, 8]
+min_samples_leaf = [5, 20]
+
+[ml.xgb]
+n_estimators = 200
+learning_rate = 0.03
+objective = "reg:squarederror"
+max_depth = [2, 3]
+min_child_weight = [5, 15]
+
+[evaluation]
+seed = 42
+replications = 2000
+blocks = [20, 5, 60]
+stress_quantile = 0.90
+min_history = 252
+covid = ["2020-02-19", "2020-04-30"]
+year_2022 = ["2022-01-01", "2022-12-31"]
+
+[gamma]
+learning_rate = 0.03
+# Trees, depth, min_child_weight, subsample, colsample_bytree, L1, L2.
+candidates = [
+    [200, 2, 15, 1.0, 1.0, 0.00, 1],
+    [200, 2, 15, 0.8, 0.8, 0.00, 1],
+    [200, 2, 15, 0.8, 0.8, 0.00, 5],
+    [300, 2, 15, 0.8, 0.8, 0.01, 5],
+    [300, 3, 15, 0.8, 0.8, 0.01, 5],
+    [300, 2, 10, 0.8, 0.8, 0.01, 5],
+    [400, 2, 15, 0.8, 0.8, 0.01, 10],
+    [400, 3, 20, 0.8, 0.8, 0.01, 10],
+]
